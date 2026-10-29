@@ -132,6 +132,23 @@ if [[ "$OSTYPE" == darwin* ]]; then
             nohup "$HOME/.local/bin/fidod" >>"$HOME/.cache/fidod.log" 2>&1 &
             disown 2>/dev/null
         fi
+        # Only one tunnel can hold the -R ports, so the newest one wins: kill any
+        # tunnel already running here, then free the ports on the box. When the
+        # Mac sleeps or changes network the box never sees the old connection
+        # close, and its sshd-session squats on 2489-2491 until killed.
+        local pid
+        if pid=$(pgrep -f 'autossh .*-R 2489:localhost:2489.* linuxbox$'); then
+            echo "devports: replacing tunnel (pid ${pid//$'\n'/ })"
+            kill ${=pid}
+            while pgrep -qf 'autossh .*-R 2489:localhost:2489.* linuxbox$'; do sleep 0.2; done
+        fi
+        ssh -o ControlMaster=no -o ControlPath=none -o ConnectTimeout=10 linuxbox '
+            held() { sudo -n fuser -s 2489/tcp 2490/tcp 2491/tcp; }
+            held || exit 0
+            echo "devports: freeing stale ports on the box"
+            sudo -n fuser -k 2489/tcp 2490/tcp 2491/tcp >/dev/null 2>&1
+            for i in $(seq 25); do held || exit 0; sleep 0.2; done
+            echo "devports: ports still held on the box" >&2' </dev/null
         autossh -M 0 -N \
             -o ControlMaster=no -o ControlPath=none \
             -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
