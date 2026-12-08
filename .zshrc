@@ -156,7 +156,6 @@ if [[ "$OSTYPE" == darwin* ]]; then
             -R 2489:localhost:2489 \
             -R 2490:localhost:2490 \
             -R 2491:localhost:2491 \
-            -L 3000:localhost:3000 \
             -L 16686:localhost:16686 \
             -L 6379:localhost:6379 \
             -L 5901:localhost:5901 linuxbox
