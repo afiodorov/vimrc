@@ -115,6 +115,9 @@ if [[ "$OSTYPE" == darwin* ]]; then
     # child. With the mux on, ControlPersist forks ssh into the background, it
     # exits 0 in <1s, autossh reads that as a first-run failure (30s gate) and
     # quits -- leaving an orphaned tunnel with no supervisor. See ~/.ssh/config.
+    # -R 2489 carries this Mac's clipboard: `pbcopy`/`pbpaste` on the box act on
+    # it through `mac-clipboard-daemon.py` here, so copy/paste works from a plain
+    # mosh/tmux shell with no X and no VNC.
     # -R 2490 is the return path: `grab` on the box pushes files back into this
     # Mac's ~/Downloads. `grabd` listens on 127.0.0.1 only, so the tunnel is the
     # only way in; it is started here so the two always come up together.
@@ -122,6 +125,12 @@ if [[ "$OSTYPE" == darwin* ]]; then
     # key to `sudo fido-uhid` on the box, which fakes a USB security key for
     # Chrome in VNC. Nothing is lent unless fido-uhid is actually running.
     devports() {
+        if ! nc -z 127.0.0.1 2489 2>/dev/null; then
+            mkdir -p "$HOME/.cache"
+            nohup "$HOME/.local/bin/mac-clipboard-daemon.py" \
+                >>"$HOME/.cache/mac-clipboard-daemon.log" 2>&1 &
+            disown 2>/dev/null
+        fi
         if ! nc -z 127.0.0.1 2490 2>/dev/null; then
             mkdir -p "$HOME/.cache"
             nohup "$HOME/.local/bin/grabd" >>"$HOME/.cache/grabd.log" 2>&1 &

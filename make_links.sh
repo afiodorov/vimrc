@@ -13,6 +13,7 @@ map_files[".editorconfig"]=".config/nvim/.editorconfig"
 map_files["gitconfig"]=".gitconfig"
 map_files["grabd"]=".local/bin/grabd"
 map_files["fidod"]=".local/bin/fidod"
+map_files["mac-clipboard-daemon.py"]=".local/bin/mac-clipboard-daemon.py"
 declare -A ignore_files=([".viminfo"]=1 [".vrapperrc"]=1 ["README.md"]=1 ["CLAUDE.md"]=1 ["make_links.sh"]=1 ["tags"]=1 ["box"]=1 ["win"]=1 [".gitignore"]=1 [".git"]=1 [".claude"]=1 ["."]=1 [".."]=1 ["~"]=1)
 
 for file in "${DIR}"/.*  "${DIR}"/*
