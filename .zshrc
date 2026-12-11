@@ -373,3 +373,6 @@ if [[ -e /var/run/reboot-required ]]; then
 fi
 
 . "$HOME/.local/bin/env"
+
+# Go (installed from go.dev into /usr/local/go); go install puts binaries in ~/go/bin
+export PATH="/usr/local/go/bin:$HOME/go/bin:$PATH"
