@@ -13,7 +13,9 @@ scp -q "$DIR"/fido-uhid "$DIR"/pbcopy "$DIR"/pbpaste "$HOST":bin/
 ssh "$HOST" 'chmod +x ~/bin/fido-uhid ~/bin/pbcopy ~/bin/pbpaste'
 
 echo "==> /usr/local/bin/fido-uhid (sudo resets PATH, and ~/bin is not on its secure_path)"
-ssh "$HOST" 'sudo ln -sfn "$HOME/bin/fido-uhid" /usr/local/bin/fido-uhid'
+# A root-owned copy, not a symlink: the service runs it as root, so a link into
+# ~/bin would let anything running as the user swap in code that runs as root.
+ssh "$HOST" 'sudo install -o root -g root -m 0755 "$HOME/bin/fido-uhid" /usr/local/bin/fido-uhid'
 
 echo "==> fido-uhid.service"
 scp -q "$DIR"/fido-uhid.service "$HOST":/tmp/fido-uhid.service
